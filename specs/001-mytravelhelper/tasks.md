@@ -19,4 +19,4 @@ Source of truth: `spec.md`, `plan.md`, contracts, and `docs/mytravelhelper_spec_
 
 - [x] Inspect and copy the existing Exercise A PDF without modifying its original.
 - [x] Verify installation through system `python` and exclude caches/secrets from Git.
-- [ ] Deploy to free Streamlit Community Cloud, test its three flows, and record the live URL in the notebook.
+- [x] Deploy to free Streamlit Community Cloud, test its three flows, and record the live URL in the notebook.

@@ -27,6 +27,15 @@ def test_empty_request_is_invalid(monkeypatch):
     assert app.session_state["analysis"]["request"]["state"] == "invalid_input"
 
 
+def test_request_sample_populates_form(monkeypatch):
+    app = _page("request_understanding", monkeypatch)
+    app.button[1].click().run(timeout=30)
+    assert app.session_state["analysis"]["request"]["state"] == "invalid_input"
+    app.button[0].click().run(timeout=30)
+    assert not app.exception
+    assert "Hồ Gươm" in app.text_area[0].value
+
+
 def test_topic_form_uses_selected_threshold(monkeypatch):
     app = _page("topic_explorer", monkeypatch)
     app.text_area[0].set_value("Đồ ăn ngon.")

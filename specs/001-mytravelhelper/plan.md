@@ -6,9 +6,8 @@
 
 **Technical research**: [research.md](./research.md) (Phase 0, all decisions resolved)
 
-**Note**: Deliverable git branch is `HoangVuux-mytravelhelper` per the workspace git
-rule (`<Tên người làm>-<chức năng>`). `001-mytravelhelper` is the Spec Kit feature
-identifier.
+**Note**: `001-mytravelhelper` is the Spec Kit feature identifier. The public
+deployment repository uses its `main` branch.
 
 ## Summary
 
@@ -134,53 +133,48 @@ src/mytravelhelper/
 │   └── results.py                   # dataclasses + to_dict() JSON-serializable
 ├── models/
 │   ├── registry.py                  # bounded LRU model registry + runtime state
-│   ├── loader.py                    # lazy pipeline construction, device/threads
 │   └── hub_search.py               # HfApi.list_models wrapper (4 filters)
 ├── preprocessing/
-│   ├── text_normalization.py        # whitespace/unicode/limits
-│   ├── clause_splitter.py           # sentence/contrast clause segmentation + offsets
+│   ├── clause_splitter.py           # punctuation/contrast clause segmentation + offsets
 │   └── temporal_parser.py           # deterministic dates/durations/party/budget
 ├── pipelines/
 │   ├── sentiment.py                 # text-classification + label mapping
-│   ├── aspects.py                   # per-clause zero-shot aspect routing + evidence
-│   ├── intent.py                    # zero-shot intent + acceptance rule
 │   ├── ner.py                       # token-classification span aggregation
-│   └── topics.py                    # multi-label zero-shot topics
+│   └── zero_shot.py                 # shared aspect, intent and topic labels/ranking
 ├── services/
 │   ├── analysis_service.py          # orchestrates feature flows (real provider)
-│   ├── result_aggregation.py        # MIXED rule, slot merge, warnings
 │   └── fixture_provider.py          # labelled "Preview data" provider (dev/UI tests)
 └── ui/
     ├── components.py                # result cards, evidence tables, state banner
     ├── state.py                     # session_state helpers, keys
-    ├── theme.py                     # config.toml mapping, small CSS
-    └── errors.py                    # error→state mapping, safe messages
+    ├── pages/                       # six page components
+    └── theme/                       # editorial CSS and reusable patterns
 
 tests/
 ├── unit/                            # parser, splitter, aggregation, schemas, config
 ├── integration/                     # RUN_MODEL_TESTS=1 pipeline smokes
 ├── ui/                              # AppTest: 8 states, navigation, session state
-└── fixtures/                        # sample reviews/requests + eval set (30–50)
+                                     # canonical examples live in tests/notebook
 
 notebooks/
 └── MyTravelHelper_Exercise_H.ipynb  # executed evidence notebook
 
 scripts/
-├── evaluate.py                      # small hand-labelled eval metrics
 ├── smoke_models.py                  # individual CPU checkpoint checks
-└── run_notebook.sh                  # nbconvert execute command
+├── check_flows.py                   # real flow + JSON schema validation
+└── execute_notebook.py              # nbclient execution
 
 docs/
-├── Exercise.txt                                  # assignment source (read-only)
-├── exercise_a_technical_research_report.md       # report source
-├── Exercise_A_Report.pdf                         # generated deliverable
-├── agent-specs/                                  # supporting specs (optional)
-└── screenshots/                                  # app evidence for notebook/PDF
+├── Exercise.md                                   # assignment source (read-only)
+├── mytravelhelper_spec_pack/                     # supplied planning pack
+└── screenshots/                                  # app evidence for notebook
+
+Exercise_A_Report.pdf                # copied separate deliverable; excluded from Git
 
 .streamlit/config.toml               # theme + server settings
 .gitignore                           # caches, weights, venv, secrets, checkpoints
 requirements.txt                     # pinned runtime deps (cloud)
-requirements-dev.txt                 # pytest, nbconvert, jupyterlab
+requirements-dev.txt                 # pytest, nbclient, nbconvert, jsonschema
 README.md                            # setup, run, deploy, limitations
 ```
 

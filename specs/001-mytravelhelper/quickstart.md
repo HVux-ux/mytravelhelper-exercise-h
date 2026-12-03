@@ -11,21 +11,18 @@ implementation spec: field-level detail lives in
 - Windows 11 (reference machine) or Linux; Python **3.13.x** locally (verified
   3.13.7). Cloud deploy uses Python 3.12 selected in Streamlit Advanced settings.
 - ~3 GB free disk for the three model checkpoints (~1.63 GB weights + cache
-  metadata) and ~1 GB for the virtual environment.
+  metadata) and installed Python packages.
 - Internet on first run (Hugging Face public download, no token required).
 - Optional: GitHub + Streamlit Community Cloud accounts (user-authenticated) for the
   advanced deployment task.
 
-## 1. Install and configure (clean environment)
+## 1. Install and configure with system Python
 
 From the repository root:
 
-```bash
-py -m venv .venv
-. .venv/Scripts/activate          # Windows Git Bash; Linux/macOS: source .venv/bin/activate
-python -m pip install --upgrade pip
-pip install -r requirements.txt   # torch (CPU index), transformers, hub, sentencepiece, streamlit
-pip install -r requirements-dev.txt  # pytest, nbconvert, jupyterlab (local only)
+```powershell
+python -m pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
 ```
 
 Expected: install completes; `python -c "import torch, transformers, streamlit; print(torch.__version__, transformers.__version__, streamlit.__version__)"`
@@ -33,12 +30,13 @@ prints the pinned versions and `torch.cuda.is_available()` may be True but the a
 still uses CPU. Expected versions: torch 2.6.0 (+cpu), transformers 5.24.1,
 streamlit 1.67.0.
 
-Validation: `pip check` reports no broken requirements.
+Validation: `python -m pip check` can also report unrelated packages already installed
+in the system Python; the project requirements themselves installed successfully.
 
 ## 2. Run the app locally
 
-```bash
-streamlit run streamlit_app.py
+```powershell
+python -m streamlit run streamlit_app.py
 ```
 
 Expected: `http://localhost:8501` opens the Overview page; status chips show
@@ -140,8 +138,7 @@ secrets, or token strings are tracked or present. `.streamlit/secrets.toml` is a
 
 ## 9. Deployment validation (advanced task 4)
 
-1. Create the GitHub repository and push branch `HoangVuux-mytravelhelper`
-   (user-authenticated action).
+1. Use the public GitHub repository `HVux-ux/mytravelhelper-exercise-h`, branch `main`.
 2. In Streamlit Community Cloud: **New app** → select repo/branch →
    entrypoint `streamlit_app.py` → **Advanced settings** → Python **3.12** (or the
    closest supported version) → Deploy.
@@ -149,11 +146,10 @@ secrets, or token strings are tracked or present. `.streamlit/secrets.toml` is a
    appears.
 4. Open the live URL in a fresh session; run the three canonical inputs from §3;
    confirm real model output, `loading` state on first request, and no OOM restart.
-5. Record the URL, deployment date, and observed cold-start time in the notebook §14.
+5. Record the URL, deployment date, and observed cold-start time in the notebook §11.
 
-Expected: live URL reachable; all three features return real results; the notebook
-contains the URL. If memory exceeds the free tier budget, switch to the documented
-cloud profile (residency 1), redeploy, re-verify, and record the degraded behavior.
+Observed on 3 December 2026: [live app](https://mytravel-nlp-exercise-h.streamlit.app/)
+returned real results for all three flows with the cloud profile (residency 1).
 
 ## 10. Definition of done (validation checklist)
 
@@ -163,7 +159,7 @@ cloud profile (residency 1), redeploy, re-verify, and record the degraded behavi
 - [ ] `pytest` (unit + UI) passes; integration tests pass with `RUN_MODEL_TESTS=1`.
 - [ ] Notebook executed with outputs for every required section.
 - [ ] Evaluation metrics recorded honestly with sample size.
-- [ ] Exercise A PDF generated and verified.
+- [x] Existing Exercise A PDF copied byte-for-byte and visually checked.
 - [ ] Live Streamlit URL recorded; deployment verified after cold start.
 - [ ] No weights, caches, secrets, or tokens in the repository or submission.
 - [ ] Requirement traceability matrix in `plan.md` has no unverified "planned" rows

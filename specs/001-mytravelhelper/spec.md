@@ -4,11 +4,11 @@
 
 **Created**: 2026-11-28
 
-**Status**: Draft
+**Status**: MVP implemented and deployed (2026-12-03)
 
 **Input**: User description: "Build MyTravelHelper, a Vietnamese-first travel text analysis application with Streamlit UI using free Hugging Face models running locally via transformers on CPU, with sentiment/aspect analysis, intent+entity extraction, topic detection, plus the Exercise A research report and Exercise H notebook/submission deliverables"
 
-**Source of truth**: `docs/Exercise.txt` (assignment brief), `docs/exercise_a_technical_research_report.md` (approved technical research), `docs/mytravelhelper_spec_pack/MASTER_PLAN.md` (approved planning pack). Where this specification and those documents disagree, the assignment brief wins and the conflict is resolved in `specs/001-mytravelhelper/plan.md` / `research.md`.
+**Source of truth**: `docs/Exercise.md` (assignment brief), the supplied Exercise A PDF (copied byte-for-byte for submission), and `docs/mytravelhelper_spec_pack/MASTER_PLAN.md` (approved planning pack). Where this specification and those documents disagree, the assignment brief wins and the conflict is resolved in `specs/001-mytravelhelper/plan.md` / `research.md`.
 
 ## User Scenarios & Testing *(mandatory)*
 

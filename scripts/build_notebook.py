@@ -120,6 +120,8 @@ print(json.dumps({'topics': topics_result['topics'], 'below_threshold': topics_r
 Run `python -m streamlit run streamlit_app.py`, open the Overview page, then submit one input on each of Review Intelligence, Request Understanding, and Topic Explorer. The Model Lab performs public `HfApi.list_models` search and reports real runtime state. Inference starts only on form submit. Empty, loading, uncertain, partial, unavailable, and error states have distinct messages. First download can take several minutes; warm inference time excludes that download.
 
 ![Live Streamlit review analysis](../docs/screenshots/review-real.png)
+
+![Deployed topic analysis](../docs/screenshots/topics-live.png)
 """),
     md("## 10. Functional checks and limitations"),
     code("""import subprocess
@@ -131,7 +133,7 @@ assert check.returncode == 0
 """),
     md("""## 11. Deployment
 
-Streamlit Community Cloud URL: **Pending deployment verification.** The final submission must replace this line with the actual live URL and verification date after all three workflows pass on the deployed app.
+Streamlit Community Cloud URL: **https://mytravel-nlp-exercise-h.streamlit.app/**. Verified on **3 December 2026** using Python 3.12.16 and CPU PyTorch 2.6.0. The public review sample returned MIXED with positive food and negative transportation aspects (43.7 s); the request sample returned `find_a_hotel` and the `Hồ Gươm` location candidate; the topic sample returned food, price, accommodation, transportation, and location (12.6 s). The date phrase without a year was flagged for clarification. These are observed model outputs, not guaranteed results for other inputs.
 """),
     md("""## 12. Conclusion and sources
 

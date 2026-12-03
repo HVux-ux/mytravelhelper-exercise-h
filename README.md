@@ -2,6 +2,8 @@
 
 Vietnamese-first travel text analysis with free Hugging Face models running locally through Transformers. Streamlit provides review sentiment and aspects, travel request intent and entities, review topics, and public Hub model search. The app does not call paid inference services.
 
+Live app: [mytravel-nlp-exercise-h.streamlit.app](https://mytravel-nlp-exercise-h.streamlit.app/). Verified on 3 December 2026 with all three real-model workflows on Streamlit Community Cloud.
+
 ## Run on Windows
 
 Use Python 3.13 and install the pinned dependencies directly:
@@ -26,6 +28,6 @@ The notebook at `notebooks/MyTravelHelper_Exercise_H.ipynb` documents model disc
 
 See `.env.example` for thresholds and provider settings. Defaults: 2,000 input characters and one resident model. This conservative limit reflects measured memory pressure; model stages run sequentially. All inference uses CPU. A first download can take several minutes; a warm run is faster. Scores are model outputs, not calibrated probabilities. Location entities are candidates, not verified venues, and the Vietnamese NER checkpoint's licence needs independent verification.
 
-For Streamlit Community Cloud, connect a GitHub repository, select `streamlit_app.py` and Python 3.12 in Advanced settings, then test every workflow after cold start. The deployment URL belongs in the executed notebook.
+The deployment uses Python 3.12 and `MYTRAVELHELPER_PROFILE="cloud"` in Streamlit Community Cloud. The public code repository is [HVux-ux/mytravelhelper-exercise-h](https://github.com/HVux-ux/mytravelhelper-exercise-h).
 
 Model caches, weights, secrets, virtual environments, and notebook checkpoints are excluded from Git. The original PDF folder is excluded; only the copy at the repository root is intended for submission.

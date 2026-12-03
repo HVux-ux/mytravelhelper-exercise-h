@@ -387,7 +387,7 @@ Streamlit Cloud; Spaces also has memory limits); paid hosting (excluded).
 ## D17 — Repository and branch strategy
 
 **Decision**: initialize a git repository in this workspace, branch
-`HoangVuux-mytravelhelper` (user git rule: developer name first), conventional
+`main` in the public `HVux-ux/mytravelhelper-exercise-h` repository, conventional
 commits, `.gitignore` covering `.venv/`, `__pycache__/`, `.ipynb_checkpoints/`,
 `.streamlit/secrets.toml`, `~/.cache/huggingface`-style caches (never inside the
 repo), `notebooks/.ipynb_checkpoints/`, and any `*.safetensors`/`*.bin` model

@@ -270,7 +270,7 @@ Create a small hand-labelled travel-text evaluation set and report results hones
 1. Title, objectives, assignment requirements, and scope.
 2. Requirements traceability table.
 3. Architecture diagram (Mermaid or rendered image) showing Streamlit → validation/preprocessing → three feature branches → local Transformers pipelines → structured results → UI.
-4. Environment setup: Python version, virtual environment, CPU PyTorch install, `transformers`, `huggingface_hub`, `streamlit`, and optional Vietnamese preprocessing/date parsing libraries.
+4. Environment setup: Python version, direct system-Python dependency install, CPU PyTorch, `transformers`, `huggingface_hub`, `streamlit`, and optional Vietnamese preprocessing/date parsing libraries.
 5. Model discovery with `HfApi.list_models()` demonstrating `search`, `pipeline_tag`, `sort`, and `limit`; print selected candidates and explain why the chosen models were screened in.
 6. Selected model table: ID, task, language, size, licence, reason, caveats.
 7. Download/cache explanation; show model loading with CPU device and `@st.cache_resource`/lazy loading.
