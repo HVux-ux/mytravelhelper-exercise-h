@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mytravelhelper.local/contracts/model-registry.schema.json",
+  "title": "MyTravelHelper settings, model registry and runtime state",
+  "description": "Contract for config/settings, configured model metadata, runtime model state, and Hub search parameter/result shapes. This is not a persisted database schema; settings come from code defaults plus MYTRAVELHELPER_* environment overrides.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["settings", "models", "runtime"],
+  "properties": {
+    "settings": { "$ref": "#/$defs/AppSettings" },
+    "models": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/ModelDescriptor" }
+    },
+    "runtime": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ModelRuntimeState" }
+    }
+  },
+  "$defs": {
+    "score": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+    "scoresInOpenUnitInterval": { "type": "number", "exclusiveMinimum": 0.0, "exclusiveMaximum": 1.0 },
+    "AppSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile",
+        "max_loaded_models",
+        "torch_threads",
+        "max_input_chars",
+        "aspect_threshold",
+        "topic_threshold",
+        "intent_min_score",
+        "intent_min_margin",
+        "sentiment_low_confidence",
+        "language_default",
+        "device"
+      ],
+      "properties": {
+        "profile": { "type": "string", "enum": ["local", "cloud"] },
+        "max_loaded_models": { "type": "integer", "minimum": 1, "maximum": 3, "default": 1 },
+        "torch_threads": { "type": "integer", "minimum": 1, "maximum": 64 },
+        "max_input_chars": { "type": "integer", "minimum": 1, "maximum": 20000, "default": 2000 },
+        "aspect_threshold": { "$ref": "#/$defs/scoresInOpenUnitInterval", "default": 0.5 },
+        "topic_threshold": { "$ref": "#/$defs/scoresInOpenUnitInterval", "default": 0.5 },
+        "intent_min_score": { "$ref": "#/$defs/scoresInOpenUnitInterval", "default": 0.55 },
+        "intent_min_margin": { "$ref": "#/$defs/score", "default": 0.1 },
+        "sentiment_low_confidence": { "$ref": "#/$defs/scoresInOpenUnitInterval", "default": 0.6 },
+        "language_default": { "type": "string", "enum": ["vi", "en"] },
+        "device": { "type": "string", "enum": ["cpu", "auto"] }
+      }
+    },
+    "ModelDescriptor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model_id",
+        "task",
+        "revision",
+        "display_name",
+        "languages",
+        "weight_size_mb",
+        "licence",
+        "licence_verified",
+        "source_url",
+        "max_tokens"
+      ],
+      "properties": {
+        "model_id": { "type": "string", "pattern": "^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$" },
+        "task": {
+          "type": "string",
+          "enum": ["text-classification", "zero-shot-classification", "token-classification"]
+        },
+        "revision": { "type": "string", "minLength": 1 },
+        "display_name": { "type": "string", "minLength": 1 },
+        "languages": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^[a-z]{2}(-[A-Za-z]{2,4})?$" }
+        },
+        "weight_size_mb": { "type": "number", "exclusiveMinimum": 0 },
+        "licence": { "type": ["string", "null"] },
+        "licence_verified": { "type": "boolean" },
+        "source_url": { "type": "string", "format": "uri" },
+        "max_tokens": { "type": "integer", "minimum": 8 },
+        "parameters_m": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+        "notes": { "type": "string" }
+      }
+    },
+    "ModelRuntimeState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model_id", "state", "loaded_at", "load_duration_ms", "error_class", "error_message", "last_used_at"],
+      "properties": {
+        "model_id": { "type": "string" },
+        "state": { "type": "string", "enum": ["not_loaded", "loading", "loaded", "error"] },
+        "loaded_at": { "type": ["string", "null"], "format": "date-time" },
+        "load_duration_ms": { "type": ["number", "null"], "minimum": 0 },
+        "error_class": { "type": ["string", "null"] },
+        "error_message": { "type": ["string", "null"] },
+        "last_used_at": { "type": ["string", "null"], "format": "date-time" }
+      }
+    },
+    "HubSearchParams": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["search", "pipeline_tag", "sort", "limit"],
+      "properties": {
+        "search": { "type": "string", "maxLength": 200 },
+        "pipeline_tag": {
+          "type": "string",
+          "enum": ["text-classification", "zero-shot-classification", "token-classification", "text-generation", "any"]
+        },
+        "sort": { "type": "string", "enum": ["downloads", "likes", "lastModified", "createdAt", "trendingScore"] },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 25 }
+      }
+    },
+    "HubModelSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["model_id", "pipeline_tag", "downloads", "likes", "tags", "library", "private", "gated", "size_mb", "search_params", "fixture_data"],
+      "properties": {
+        "model_id": { "type": "string", "minLength": 1 },
+        "pipeline_tag": { "type": ["string", "null"] },
+        "downloads": { "type": "integer", "minimum": 0 },
+        "likes": { "type": "integer", "minimum": 0 },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "library": { "type": ["string", "null"] },
+        "private": { "type": "boolean" },
+        "gated": { "type": ["boolean", "string", "null"] },
+        "size_mb": { "type": ["number", "null"], "minimum": 0 },
+        "search_params": { "$ref": "#/$defs/HubSearchParams" },
+        "fixture_data": { "type": "boolean" }
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+-r requirements.txt
+
+pytest==8.4.2
+pytest-cov==7.1.0
+ipykernel==7.4.0
+nbformat==5.11.1
+nbclient==0.10.5
+nbconvert==7.17.0
+jsonschema==4.25.1

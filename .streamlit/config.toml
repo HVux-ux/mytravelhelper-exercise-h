@@ -1,0 +1,13 @@
+[theme]
+base = "light"
+primaryColor = "#0C6D66"
+backgroundColor = "#F7F5F0"
+secondaryBackgroundColor = "#FFFEFA"
+textColor = "#1E302E"
+font = "sans serif"
+
+[client]
+toolbarMode = "minimal"
+
+[server]
+enableCORS = true

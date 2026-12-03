@@ -1,0 +1,312 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mytravelhelper.local/contracts/results.schema.json",
+  "title": "MyTravelHelper analysis result contracts",
+  "description": "JSON-serializable result payloads exchanged between the NLP/service layer and the Streamlit UI. UI code must consume only these shapes.",
+  "type": "object",
+  "oneOf": [
+    { "$ref": "#/$defs/ReviewAnalysis" },
+    { "$ref": "#/$defs/RequestAnalysis" },
+    { "$ref": "#/$defs/TopicAnalysis" }
+  ],
+  "$defs": {
+    "sentimentLabel": {
+      "type": "string",
+      "enum": ["POSITIVE", "NEGATIVE", "NEUTRAL", "MIXED", "UNKNOWN"]
+    },
+    "polarityLabel": {
+      "type": "string",
+      "enum": ["POSITIVE", "NEGATIVE", "NEUTRAL", "UNKNOWN"]
+    },
+    "languageSupport": {
+      "type": "string",
+      "enum": ["supported", "best_effort", "unsupported"]
+    },
+    "aspectId": {
+      "type": "string",
+      "enum": ["accommodation", "service", "price", "food", "transportation", "cleanliness", "location"]
+    },
+    "intentId": {
+      "type": "string",
+      "enum": ["find_a_hotel", "book_a_tour", "ask_for_directions", "find_a_restaurant", "other", "unknown"]
+    },
+    "topicId": {
+      "type": "string",
+      "enum": ["food", "accommodation", "price", "transportation", "service", "cleanliness", "location"]
+    },
+    "entityType": {
+      "type": "string",
+      "enum": ["LOCATION", "PERSON", "ORGANIZATION", "MISC", "UNKNOWN"]
+    },
+    "slotStatus": {
+      "type": "string",
+      "enum": ["extracted", "normalized", "missing", "needs_clarification", "unsupported"]
+    },
+    "warningCode": {
+      "type": "string",
+      "enum": [
+        "input_truncated",
+        "low_confidence",
+        "language_unsupported",
+        "model_load_failed",
+        "download_failed",
+        "inference_failed",
+        "no_candidate_above_threshold",
+        "ambiguous_date",
+        "missing_slot",
+        "fixture_data",
+        "clause_parse_fallback",
+        "label_mapping_error",
+        "offline_cache_incomplete"
+      ]
+    },
+    "score": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+    "offsetPair": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 0 },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "AnalysisWarning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message", "degraded"],
+      "properties": {
+        "code": { "$ref": "#/$defs/warningCode" },
+        "message": { "type": "string", "minLength": 1 },
+        "degraded": { "type": "boolean" }
+      }
+    },
+    "SegmentFinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "start", "end", "label", "score", "low_confidence"],
+      "properties": {
+        "text": { "type": "string", "minLength": 1 },
+        "start": { "type": "integer", "minimum": 0 },
+        "end": { "type": "integer", "minimum": 0 },
+        "label": { "$ref": "#/$defs/polarityLabel" },
+        "score": { "$ref": "#/$defs/score" },
+        "low_confidence": { "type": "boolean" }
+      }
+    },
+    "AspectFinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "aspect",
+        "display_label",
+        "label",
+        "score",
+        "aspect_score",
+        "evidence_text",
+        "start",
+        "end",
+        "threshold_used",
+        "low_confidence",
+        "sentence_index"
+      ],
+      "properties": {
+        "aspect": { "$ref": "#/$defs/aspectId" },
+        "display_label": { "type": "string", "minLength": 1 },
+        "label": { "$ref": "#/$defs/polarityLabel" },
+        "score": { "$ref": "#/$defs/score" },
+        "aspect_score": { "$ref": "#/$defs/score" },
+        "evidence_text": { "type": "string", "minLength": 1 },
+        "start": { "type": "integer", "minimum": 0 },
+        "end": { "type": "integer", "minimum": 0 },
+        "threshold_used": { "$ref": "#/$defs/score" },
+        "low_confidence": { "type": "boolean" },
+        "sentence_index": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "TopicFinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["topic", "display_label", "score", "evidence_text", "start", "end", "threshold_used", "low_confidence"],
+      "properties": {
+        "topic": { "$ref": "#/$defs/topicId" },
+        "display_label": { "type": "string", "minLength": 1 },
+        "score": { "$ref": "#/$defs/score" },
+        "evidence_text": { "type": "string", "minLength": 1 },
+        "start": { "type": "integer", "minimum": 0 },
+        "end": { "type": "integer", "minimum": 0 },
+        "threshold_used": { "$ref": "#/$defs/score" },
+        "low_confidence": { "type": "boolean" }
+      }
+    },
+    "ReviewAnalysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "overall_label",
+        "overall_score",
+        "aggregation_method",
+        "language_status",
+        "model_id",
+        "segments",
+        "aspects",
+        "warnings",
+        "raw_input",
+        "analyzed_span",
+        "elapsed_ms",
+        "created_at"
+      ],
+      "properties": {
+        "kind": { "const": "review_analysis" },
+        "overall_label": { "$ref": "#/$defs/sentimentLabel" },
+        "overall_score": { "$ref": "#/$defs/score" },
+        "aggregation_method": { "type": "string", "minLength": 1 },
+        "language_status": { "$ref": "#/$defs/languageSupport" },
+        "model_id": { "type": "string", "minLength": 1 },
+        "segments": { "type": "array", "items": { "$ref": "#/$defs/SegmentFinding" } },
+        "aspects": { "type": "array", "items": { "$ref": "#/$defs/AspectFinding" } },
+        "topics": { "type": "array", "items": { "$ref": "#/$defs/TopicFinding" } },
+        "warnings": { "type": "array", "items": { "$ref": "#/$defs/AnalysisWarning" } },
+        "raw_input": { "type": "string" },
+        "analyzed_span": { "$ref": "#/$defs/offsetPair" },
+        "elapsed_ms": { "type": "number", "minimum": 0 },
+        "created_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "IntentResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "display_label", "score", "candidates", "is_unknown", "threshold_used", "margin_used"],
+      "properties": {
+        "label": { "$ref": "#/$defs/intentId" },
+        "display_label": { "type": "string", "minLength": 1 },
+        "score": { "$ref": "#/$defs/score" },
+        "candidates": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["label", "display_label", "score"],
+            "properties": {
+              "label": { "$ref": "#/$defs/intentId" },
+              "display_label": { "type": "string", "minLength": 1 },
+              "score": { "$ref": "#/$defs/score" }
+            }
+          }
+        },
+        "is_unknown": { "type": "boolean" },
+        "threshold_used": { "$ref": "#/$defs/score" },
+        "margin_used": { "$ref": "#/$defs/score" }
+      }
+    },
+    "EntitySpan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "entity_type", "raw_label", "score", "start", "end", "normalized_value", "normalization_status"],
+      "properties": {
+        "text": { "type": "string", "minLength": 1 },
+        "entity_type": { "$ref": "#/$defs/entityType" },
+        "raw_label": { "type": "string", "minLength": 1 },
+        "score": { "$ref": "#/$defs/score" },
+        "start": { "type": "integer", "minimum": 0 },
+        "end": { "type": "integer", "minimum": 0 },
+        "normalized_value": { "type": ["string", "null"] },
+        "normalization_status": { "$ref": "#/$defs/slotStatus" }
+      }
+    },
+    "SlotValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["raw_phrase", "normalized_value", "status", "source", "confidence"],
+      "properties": {
+        "raw_phrase": { "type": ["string", "null"] },
+        "normalized_value": { "type": ["string", "integer", "null"] },
+        "status": { "$ref": "#/$defs/slotStatus" },
+        "source": { "type": "string", "enum": ["ner", "parser", "user", "none"] },
+        "confidence": { "type": ["number", "null"], "minimum": 0.0, "maximum": 1.0 }
+      }
+    },
+    "TravelSlots": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["location", "start_date", "duration_nights", "party_size", "budget"],
+      "properties": {
+        "location": { "$ref": "#/$defs/SlotValue" },
+        "start_date": { "$ref": "#/$defs/SlotValue" },
+        "duration_nights": { "$ref": "#/$defs/SlotValue" },
+        "party_size": { "$ref": "#/$defs/SlotValue" },
+        "budget": { "$ref": "#/$defs/SlotValue" }
+      }
+    },
+    "ClarificationItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["slot", "question", "reason"],
+      "properties": {
+        "slot": { "type": "string", "minLength": 1 },
+        "question": { "type": "string", "minLength": 1 },
+        "reason": { "type": "string", "enum": ["ambiguous_date", "missing_slot", "low_confidence", "unsupported"] }
+      }
+    },
+    "RequestAnalysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "intent",
+        "entities",
+        "slots",
+        "missing_slots",
+        "needs_clarification",
+        "language_status",
+        "model_ids",
+        "warnings",
+        "raw_input",
+        "analyzed_span",
+        "elapsed_ms",
+        "created_at"
+      ],
+      "properties": {
+        "kind": { "const": "request_analysis" },
+        "intent": { "$ref": "#/$defs/IntentResult" },
+        "entities": { "type": "array", "items": { "$ref": "#/$defs/EntitySpan" } },
+        "slots": { "$ref": "#/$defs/TravelSlots" },
+        "missing_slots": { "type": "array", "items": { "type": "string" } },
+        "needs_clarification": { "type": "array", "items": { "$ref": "#/$defs/ClarificationItem" } },
+        "language_status": { "$ref": "#/$defs/languageSupport" },
+        "model_ids": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "warnings": { "type": "array", "items": { "$ref": "#/$defs/AnalysisWarning" } },
+        "raw_input": { "type": "string" },
+        "analyzed_span": { "$ref": "#/$defs/offsetPair" },
+        "elapsed_ms": { "type": "number", "minimum": 0 },
+        "created_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "TopicAnalysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "topics",
+        "below_threshold",
+        "threshold_used",
+        "language_status",
+        "model_id",
+        "warnings",
+        "raw_input",
+        "elapsed_ms",
+        "created_at"
+      ],
+      "properties": {
+        "kind": { "const": "topic_analysis" },
+        "topics": { "type": "array", "items": { "$ref": "#/$defs/TopicFinding" } },
+        "below_threshold": { "type": "array", "items": { "$ref": "#/$defs/TopicFinding" } },
+        "threshold_used": { "$ref": "#/$defs/score" },
+        "language_status": { "$ref": "#/$defs/languageSupport" },
+        "model_id": { "type": "string", "minLength": 1 },
+        "warnings": { "type": "array", "items": { "$ref": "#/$defs/AnalysisWarning" } },
+        "raw_input": { "type": "string" },
+        "elapsed_ms": { "type": "number", "minimum": 0 },
+        "created_at": { "type": "string", "format": "date-time" }
+      }
+    }
+  }
+}
